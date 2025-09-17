@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon Product Comparator - Operator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2c3e50;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--secondary-color), var(--primary-color));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .user-info {
+            background: rgba(255,255,255,0.1);
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            display: inline-block;
+        }
+
+        .logout-btn {
+            background: var(--accent-color);
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            float: right;
+            margin-top: -50px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .input-section {
+            padding: 25px;
+            background: var(--light-color);
+            border-bottom: 1px solid #ddd;
+        }
+
+        .url-inputs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .url-input {
+            flex: 1;
+        }
+
+        .url-input label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+
+        .url-input input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        .input-options {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .option-tab {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .option-tab.active {
+            border-color: var(--primary-color);
+            background-color: rgba(52, 152, 219, 0.1);
+        }
+
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-success { background-color: var(--success-color); color: white; }
+        .btn-warning { background-color: var(--warning-color); color: white; }
+        .btn-danger { background-color: var(--accent-color); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary-color); color: var(--primary-color); }
+
+        .products-container { padding: 30px; }
+        .products { display: flex; gap: 30px; margin-bottom: 30px; }
+        
+        .product-card {
+            flex: 1;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            box-shadow: var(--shadow);
+        }
+
+        .product-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .product-image {
+            height: 250px;
+            background: #f9f9f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .product-image img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .product-content {
+            padding: 25px;
+        }
+
+        .attribute-group {
+            margin-bottom: 20px;
+            padding: 15px;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            background: #fafafa;
+        }
+
+        .attribute-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .attribute-label {
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 14px;
+        }
+
+        .attribute-value {
+            padding: 12px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            min-height: 50px;
+            margin-bottom: 10px;
+        }
+
+        .edit-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .btn-sm {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+
+        textarea.attribute-input {
+            width: 100%;
+            min-height: 100px;
+            padding: 12px;
+            border: 2px solid var(--primary-color);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+        }
+
+        input.attribute-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--primary-color);
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .add-attribute-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 30px 0;
+            border: 2px dashed #ccc;
+        }
+
+        .custom-attribute {
+            background: #fff3cd;
+            border-color: #ffeaa7;
+        }
+
+        .footer-actions {
+            text-align: center;
+            padding: 30px;
+            background: var(--light-color);
+            border-top: 1px solid #ddd;
+        }
+
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+            margin: 20px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        @media (max-width: 1024px) {
+            .products {
+                flex-direction: column;
+            }
+            
+            .product-card {
+                margin-bottom: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .url-inputs, .input-options {
+                flex-direction: column;
+            }
+            
+            .edit-controls {
+                flex-direction: column;
+            }
+        }
+
+        .editing {
+            border-color: var(--primary-color);
+            background: rgba(52, 152, 219, 0.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><i class="fas fa-balance-scale"></i> Amazon Product Comparator</h1>
+        <div class="user-info">
+            Operator: {{ session.operator_email }} | 
+            Category: {{ session.category }} | 
+            Subcategory: {{ session.subcategory }}
+        </div>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+
+    <div class="container">
+        <div class="input-section">
+            <form method="POST" action="/operator/compare" id="compareForm">
+                <div class="url-inputs">
+                    <div class="url-input">
+                        <label for="url1"><i class="fas fa-link"></i> Amazon Product URL *</label>
+                        <input type="url" name="url1" id="url1" placeholder="https://www.amazon.com/..." required>
+                    </div>
+                </div>
+
+                <div class="input-options">
+                    <div class="option-tab active" id="url-option">
+                        <h3><i class="fas fa-link"></i> Compare with URL</h3>
+                        <p>Enter a second Amazon product URL to compare</p>
+                        <div class="url-input" style="margin-top: 15px;">
+                            <input type="url" name="url2" id="url2" placeholder="https://www.amazon.com/...">
+                        </div>
+                    </div>
+
+                    <div class="option-tab" id="new-option">
+                        <h3><i class="fas fa-plus"></i> Create New Product</h3>
+                        <p>Manually create a product to compare with</p>
+                        <input type="hidden" name="new_product" value="false">
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-search"></i> Compare Products
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {% if success %}
+        <div class="success-message">
+            <i class="fas fa-check-circle"></i>
+            <span>Comparison completed successfully!</span>
+        </div>
+        {% endif %}
+
+        {% if products %}
+        <div class="products-container">
+            <form method="POST" action="/operator/compare" id="productForm">
+                <input type="hidden" name="original_title_1" value="{{ products[0].title }}">
+                <input type="hidden" name="original_price_1" value="{{ products[0].price }}">
+                <input type="hidden" name="original_rating_1" value="{{ products[0].rating }}">
+                <input type="hidden" name="original_description_1" value="{{ products[0].description }}">
+                <input type="hidden" name="original_details_1" value="{{ products[0].details }}">
+                <input type="hidden" name="original_image_1" value="{{ products[0].image }}">
+                <input type="hidden" name="original_url_1" value="{{ products[0].url }}">
+
+                {% if not new_product_mode %}
+                <input type="hidden" name="original_title_2" value="{{ products[1].title }}">
+                <input type="hidden" name="original_price_2" value="{{ products[1].price }}">
+                <input type="hidden" name="original_rating_2" value="{{ products[1].rating }}">
+                <input type="hidden" name="original_description_2" value="{{ products[1].description }}">
+                <input type="hidden" name="original_details_2" value="{{ products[1].details }}">
+                <input type="hidden" name="original_image_2" value="{{ products[1].image }}">
+                <input type="hidden" name="original_url_2" value="{{ products[1].url }}">
+                {% endif %}
+
+                <div class="products">
+                    <!-- Product 1 (LHS - Readonly) -->
+                    <div class="product-card">
+                        <div class="product-header">
+                            <h3>Reference Product</h3>
+                        </div>
+                        <div class="product-image">
+                            {% if products[0].image %}
+                            <img src="{{ products[0].image }}" alt="Product Image">
+                            {% else %}
+                            <i class="fas fa-image fa-3x" style="color: #ddd;"></i>
+                            {% endif %}
+                        </div>
+                        <div class="product-content">
+                            {% for attribute in [
+                                {'name': 'title', 'label': 'Title', 'value': products[0].title, 'type': 'text'},
+                                {'name': 'price', 'label': 'Price', 'value': products[0].price, 'type': 'text'},
+                                {'name': 'rating', 'label': 'Rating', 'value': products[0].rating, 'type': 'text'},
+                                {'name': 'description', 'label': 'Description', 'value': products[0].description, 'type': 'textarea'},
+                                {'name': 'details', 'label': 'Details', 'value': products[0].details, 'type': 'textarea'}
+                            ] %}
+                            <div class="attribute-group">
+                                <div class="attribute-header">
+                                    <span class="attribute-label">{{ attribute.label }}</span>
+                                </div>
+                                <div class="attribute-value">
+                                    {{ attribute.value }}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Product 2 (RHS - Editable) -->
+                    <div class="product-card">
+                        <div class="product-header">
+                            <h3>Comparison Product</h3>
+                        </div>
+                        <div class="product-image">
+                            {% if products[1].image and not new_product_mode %}
+                            <img src="{{ products[1].image }}" alt="Product Image">
+                            {% else %}
+                            <i class="fas fa-image fa-3x" style="color: #ddd;"></i>
+                            {% endif %}
+                        </div>
+                        <div class="product-content">
+                            {% for attribute in [
+                                {'name': 'title', 'label': 'Title', 'value': products[1].title if not new_product_mode else '', 'type': 'text'},
+                                {'name': 'price', 'label': 'Price', 'value': products[1].price if not new_product_mode else '', 'type': 'text'},
+                                {'name': 'rating', 'label': 'Rating', 'value': products[1].rating if not new_product_mode else '', 'type': 'text'},
+                                {'name': 'description', 'label': 'Description', 'value': products[1].description if not new_product_mode else '', 'type': 'textarea'},
+                                {'name': 'details', 'label': 'Details', 'value': products[1].details if not new_product_mode else '', 'type': 'textarea'}
+                            ] %}
+                            <div class="attribute-group" id="attribute-{{ attribute.name }}">
+                                <div class="attribute-header">
+                                    <span class="attribute-label">{{ attribute.label }}</span>
+                                    <button type="button" class="btn btn-outline btn-sm" onclick="enableEdit('{{ attribute.name }}')">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+                                </div>
+                                <div class="attribute-value" id="value-{{ attribute.name }}">
+                                    {{ attribute.value }}
+                                </div>
+                                <div class="edit-controls" id="edit-{{ attribute.name }}" style="display: none;">
+                                    {% if attribute.type == 'textarea' %}
+                                    <textarea class="attribute-input" name="edited_{{ attribute.name }}_2" placeholder="Enter {{ attribute.label }}">{{ attribute.value }}</textarea>
+                                    {% else %}
+                                    <input type="text" class="attribute-input" name="edited_{{ attribute.name }}_2" value="{{ attribute.value }}" placeholder="Enter {{ attribute.label }}">
+                                    {% endif %}
+                                    <button type="button" class="btn btn-success btn-sm" onclick="saveEdit('{{ attribute.name }}')">
+                                        <i class="fas fa-check"></i> Save
+                                    </button>
+                                    <button type="button" class="btn btn-danger btn-sm" onclick="cancelEdit('{{ attribute.name }}')">
+                                        <i class="fas fa-times"></i> Cancel
+                                    </button>
+                                </div>
+                            </div>
+                            {% endfor %}
+
+                            <!-- Custom Attributes Section -->
+                            <div id="custom-attributes"></div>
+
+                            <!-- Add Custom Attribute -->
+                            <div class="add-attribute-section">
+                                <h4><i class="fas fa-plus-circle"></i> Add Custom Attribute</h4>
+                                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                    <input type="text" id="new-attr-name" placeholder="Attribute name" class="attribute-input" style="flex: 1;">
+                                    <select id="new-attr-type" class="attribute-input" style="flex: 1;">
+                                        <option value="text">Text</option>
+                                        <option value="textarea">Long Text</option>
+                                    </select>
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="addCustomAttribute()">
+                                        <i class="fas fa-plus"></i> Add
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="footer-actions">
+                    <button type="submit" name="save_comparison" class="btn btn-success btn-lg">
+                        <i class="fas fa-save"></i> Submit Final Comparison
+                    </button>
+                    <button type="button" class="btn btn-warning btn-lg" onclick="acceptAllAttributes()">
+                        <i class="fas fa-check-double"></i> Accept All As-Is
+                    </button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        let originalValues = {};
+
+        function enableEdit(attributeName) {
+            // Hide value display
+            document.getElementById(`value-${attributeName}`).style.display = 'none';
+            // Show edit controls
+            document.getElementById(`edit-${attributeName}`).style.display = 'flex';
+            // Add editing style
+            document.getElementById(`attribute-${attributeName}`).classList.add('editing');
+            
+            // Store original value
+            const input = document.querySelector(`[name="edited_${attributeName}_2"]`);
+            originalValues[attributeName] = input.value;
+        }
+
+        function saveEdit(attributeName) {
+            const input = document.querySelector(`[name="edited_${attributeName}_2"]`);
+            const valueDisplay = document.getElementById(`value-${attributeName}`);
+            
+            // Update displayed value
+            valueDisplay.textContent = input.value;
+            
+            // Show value, hide edit controls
+            valueDisplay.style.display = 'block';
+            document.getElementById(`edit-${attributeName}`).style.display = 'none';
+            document.getElementById(`attribute-${attributeName}`).classList.remove('editing');
+        }
+
+        function cancelEdit(attributeName) {
+            const input = document.querySelector(`[name="edited_${attributeName}_2"]`);
+            const valueDisplay = document.getElementById(`value-${attributeName}`);
+            
+            // Restore original value
+            if (originalValues[attributeName] !== undefined) {
+                input.value = originalValues[attributeName];
+                valueDisplay.textContent = originalValues[attributeName];
+            }
+            
+            // Show value, hide edit controls
+            valueDisplay.style.display = 'block';
+            document.getElementById(`edit-${attributeName}`).style.display = 'none';
+            document.getElementById(`attribute-${attributeName}`).classList.remove('editing');
+        }
+
+        function addCustomAttribute() {
+            const nameInput = document.getElementById('new-attr-name');
+            const typeSelect = document.getElementById('new-attr-type');
+            const name = nameInput.value.trim();
+            const type = typeSelect.value;
+            
+            if (!name) {
+                alert('Please enter an attribute name');
+                return;
+            }
+            
+            const attrId = 'custom_' + name.toLowerCase().replace(/\s+/g, '_');
+            const customAttributes = document.getElementById('custom-attributes');
+            
+            const attributeHTML = `
+                <div class="attribute-group custom-attribute" id="attribute-${attrId}">
+                    <div class="attribute-header">
+                        <span class="attribute-label">${name}</span>
+                        <button type="button" class="btn btn-outline btn-sm" onclick="enableEdit('${attrId}')">
+                            <i class="fas fa-edit"></i> Edit
+                        </button>
+                    </div>
+                    <div class="attribute-value" id="value-${attrId}">
+                        Not set
+                    </div>
+                    <div class="edit-controls" id="edit-${attrId}" style="display: none;">
+                        ${type === 'textarea' ? 
+                            `<textarea class="attribute-input" name="custom_${attrId}" placeholder="Enter ${name}"></textarea>` :
+                            `<input type="text" class="attribute-input" name="custom_${attrId}" placeholder="Enter ${name}">`
+                        }
+                        <button type="button" class="btn btn-success btn-sm" onclick="saveEdit('${attrId}')">
+                            <i class="fas fa-check"></i> Save
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="removeAttribute('${attrId}')">
+                            <i class="fas fa-trash"></i> Remove
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            customAttributes.insertAdjacentHTML('beforeend', attributeHTML);
+            
+            // Clear input fields
+            nameInput.value = '';
+            typeSelect.value = 'text';
+        }
+
+        function removeAttribute(attrId) {
+            const attributeElement = document.getElementById(`attribute-${attrId}`);
+            if (attributeElement) {
+                attributeElement.remove();
+            }
+        }
+
+        function acceptAllAttributes() {
+            if (confirm('Are you sure you want to accept all attributes as they are?')) {
+                document.getElementById('productForm').submit();
+            }
+        }
+
+        // Initialize option tabs
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlOption = document.getElementById('url-option');
+            const newOption = document.getElementById('new-option');
+            const url2Input = document.getElementById('url2');
+            const newProductInput = document.querySelector('input[name="new_product"]');
+
+            if (urlOption && newOption) {
+                urlOption.addEventListener('click', function() {
+                    urlOption.classList.add('active');
+                    newOption.classList.remove('active');
+                    url2Input.removeAttribute('disabled');
+                    newProductInput.value = 'false';
+                });
+
+                newOption.addEventListener('click', function() {
+                    newOption.classList.add('active');
+                    urlOption.classList.remove('active');
+                    url2Input.setAttribute('disabled', 'disabled');
+                    url2Input.value = '';
+                    newProductInput.value = 'true';
+                });
+            }
+        });
+    </script>
+</body>
+</html>
